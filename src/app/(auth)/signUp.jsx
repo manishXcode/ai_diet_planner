@@ -1,12 +1,53 @@
-import { Dimensions, Image, Pressable, StyleSheet, Text, TextInput } from 'react-native'
-import React from 'react'
+import { Alert, Dimensions, Image, Pressable, StyleSheet, Text, TextInput } from 'react-native'
+import React, { useState } from 'react'
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Colors from '../../../shared/Colors';
 import { router } from 'expo-router';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { useMutation } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
+import { auth } from '../../../service/FirebaseConfig';
 
 
-const signUp = () => {
+const SignUp = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const createNewUser = useMutation(api.User.createNewUser)
+
+  const onSubmit = () => {
+
+    createUserWithEmailAndPassword(auth, email, password)
+    .then( async(userCredential) => {
+      const user = userCredential.user;
+      console.log(user);
+      setEmail('');
+      setName('');
+      setPassword('');
+
+      if(user){
+        const result = await createNewUser({
+          email: email,
+          name: name,
+        });
+        console.log(result);
+      }
+      
+    }).catch((error) => {
+      const errorCode = error.code;
+      console.log(errorCode);
+      
+    })
+
+
+    if(!name || !email || !password){
+      Alert.alert('Error', 'Plaese fill all fields!')
+      return;
+    }
+   };
+
   return (
     <KeyboardAwareScrollView contentContainerStyle={styles.container}>
       <SafeAreaView style={styles.container}>
@@ -19,23 +60,29 @@ const signUp = () => {
 
         {/* inputBox */}
         <TextInput
+          value={name}
+          onChangeText={(e) => setName(e)}
           keyboardType='default'
           placeholder='Enter Name'
           style={styles.inputBox} />
 
         <TextInput
+          value={email}
+          onChangeText={(e) => setEmail(e)}
           keyboardType='email-address'
           placeholder='Enter Email'
           style={styles.inputBox} />
 
         <TextInput
+          value={password}
+          onChangeText={(e) => setPassword(e)}
           keyboardType='default'
           secureTextEntry={true}
           placeholder='Enter Password'
           style={styles.inputBox} />
 
         {/* signup btn */}
-        <Pressable style={styles.btn}>
+        <Pressable onPress={onSubmit} style={styles.btn}>
           <Text style={styles.btnTxt}>SignUp</Text>
         </Pressable>
 
@@ -46,7 +93,7 @@ const signUp = () => {
   )
 }
 
-export default signUp
+export default SignUp
 
 const styles = StyleSheet.create({
   container: {

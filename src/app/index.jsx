@@ -31,12 +31,12 @@ const index = () => {
 
         {/* btns */}
         <View style={styles.btnContainer}>
-          <Pressable onPress={() => router.push('/(auth)/signUp')} style={[styles.btn]}>
+          <Pressable onPress={() => router.push('/(auth)/SignUp')} style={[styles.btn]}>
             <Text style={styles.btnTxt}>SignUp</Text>
           </Pressable>
 
           <Pressable
-            onPress={() => router.push("/(auth)/login")}
+            onPress={() => router.push("/(auth)/Login")}
             style={[styles.btn]}
           >
             <Text style={styles.btnTxt}>Login</Text>
